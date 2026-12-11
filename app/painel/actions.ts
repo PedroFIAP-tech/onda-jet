@@ -81,7 +81,7 @@ export async function criarReservaManual(form: FormData) {
   if (error) voltar("erro");
 
   revalidatePath("/painel", "layout");
-  redirect(`/painel?dia=${dia}`);
+  redirect(`/painel/agenda?dia=${dia}`);
 }
 
 // ---------- termo e checklists ----------
@@ -211,13 +211,13 @@ export async function salvarFaq(form: FormData) {
   if (!dados.pergunta || !dados.resposta) return;
   if (id) await sb.from("faq").update(dados).eq("id", id);
   else await sb.from("faq").insert({ ...dados, ativo: true, ordem: 99 });
-  revalidatePath("/painel/respostas");
+  revalidatePath("/painel/ajustes");
 }
 
 export async function excluirFaq(form: FormData) {
   const sb = await supabaseServer();
   await sb.from("faq").delete().eq("id", String(form.get("id")));
-  revalidatePath("/painel/respostas");
+  revalidatePath("/painel/ajustes");
 }
 
 export async function salvarPreco(form: FormData) {
@@ -225,7 +225,7 @@ export async function salvarPreco(form: FormData) {
   if (!(preco >= 0)) return;
   const sb = await supabaseServer();
   await sb.from("planos").update({ preco }).eq("id", String(form.get("id")));
-  revalidatePath("/painel/respostas");
+  revalidatePath("/painel/ajustes");
 }
 
 export async function salvarConfig(form: FormData) {

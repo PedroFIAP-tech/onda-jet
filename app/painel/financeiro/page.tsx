@@ -61,7 +61,7 @@ export default async function Financeiro({ searchParams }: { searchParams: Promi
       </div>
       <p className="note">
         Sua % é calculada sobre o {liquido ? "líquido (faturamento menos gastos)" : "faturamento bruto"}; os gastos saem da parte do dono. Dá
-        pra trocar em Respostas e preços › Configurações.
+        pra trocar em Ajustes.
       </p>
 
       <h2>Locações finalizadas · {lista.length}</h2>

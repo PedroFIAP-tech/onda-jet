@@ -20,7 +20,7 @@ export default async function NovaReserva({ searchParams }: { searchParams: Prom
 
   return (
     <main className="wrap" style={{ maxWidth: 680 }}>
-      <Link href="/painel" className="btn g">‹ Agenda</Link>
+      <Link href="/painel/agenda" className="btn g">‹ Agenda</Link>
       <h1 style={{ marginTop: 14 }}>Reserva manual</h1>
       <p className="mut">Pra quem chegou direto no píer ou ligou. A trava do banco não deixa marcar em cima de outra reserva.</p>
       {q.erro && <p className="err">{ERROS[q.erro] || ERROS.erro}</p>}

@@ -11,7 +11,7 @@ export default async function Respostas() {
 
   return (
     <main className="wrap">
-      <h1>Respostas e preços</h1>
+      <h1>Ajustes</h1>
       <p className="mut">Tudo aqui o bot usa na hora. Mudou o preço ou a resposta, o WhatsApp já responde com o novo.</p>
 
       <h2>Base de respostas</h2>
