@@ -1,19 +1,19 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { supabaseServer } from "@/lib/supabase/server";
-import { dataSP, horaSP, rotuloDia } from "@/lib/tempo";
+import { dataSP, hojeSP, horaSP, rotuloDia } from "@/lib/tempo";
+import RolarProFim from "@/components/RolarProFim";
 import { assumir, devolverProBot, marcarVisto, responder } from "../../actions";
+import { statusConversa } from "@/lib/conversa";
 
 export const dynamic = "force-dynamic";
-
-const AUTOR: Record<string, string> = { bot: "Bot", equipe: "Equipe" };
 
 export default async function Conversa({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const sb = await supabaseServer();
   const { data: c } = await sb
     .from("conversas")
-    .select("id, modo, precisa_humano, clientes(nome, nome_perfil, telefone)")
+    .select("id, modo, precisa_humano, estado, clientes(nome, nome_perfil, telefone)")
     .eq("id", id)
     .maybeSingle();
   if (!c) notFound();
@@ -25,62 +25,68 @@ export default async function Conversa({ params }: { params: Promise<{ id: strin
     .order("criado_em")
     .limit(300);
 
-  const cli: any = (c as any).clientes || {};
+  const conv: any = c;
+  const cli: any = conv.clientes || {};
   const nome = cli.nome || cli.nome_perfil || `+${cli.telefone}`;
+  const [st, stTexto] = statusConversa(conv);
+  const hoje = hojeSP();
+  const quando = (t: string) => (dataSP(t) === hoje ? horaSP(t) : `${rotuloDia(dataSP(t))} ${horaSP(t)}`);
+  const lista = (msgs || []) as any[];
 
   return (
-    <main className="wrap">
+    <>
       <div className="chd">
-        <Link href="/painel/conversas" className="btn g">‹ Voltar</Link>
+        <Link href="/painel/conversas" className="btn g back">‹ Voltar</Link>
         <div className="who">
-          <h2 style={{ marginTop: 0 }}>{nome}</h2>
-          <span className="mut">
-            +{cli.telefone} · {c.modo === "bot" ? "bot atendendo" : "equipe atendendo"}
-          </span>
+          <b>{nome}</b>
+          <div className="mut">
+            +{cli.telefone} · <span className={`st st-${st}`}>{stTexto}</span>
+          </div>
         </div>
-        {c.precisa_humano && (
+        {conv.precisa_humano && (
           <form action={marcarVisto}>
-            <input type="hidden" name="conversaId" value={c.id} />
+            <input type="hidden" name="conversaId" value={conv.id} />
             <button className="btn g">Marcar como visto</button>
           </form>
         )}
-        {c.modo === "bot" ? (
+        {conv.modo === "bot" ? (
           <form action={assumir}>
-            <input type="hidden" name="conversaId" value={c.id} />
+            <input type="hidden" name="conversaId" value={conv.id} />
             <button className="btn g">Assumir conversa</button>
           </form>
         ) : (
           <form action={devolverProBot}>
-            <input type="hidden" name="conversaId" value={c.id} />
-            <button className="btn s">Devolver pro bot</button>
+            <input type="hidden" name="conversaId" value={conv.id} />
+            <button className="btn s">Devolver pra IA</button>
           </form>
         )}
       </div>
 
-      <div className="msgs">
-        {(msgs || []).map((m: any) =>
+      <div className="msgs" id="msgs">
+        {lista.map((m) =>
           m.autor === "sistema" ? (
             <div key={m.id} className="m sistema">{m.texto}</div>
           ) : (
             <div key={m.id} className={`m ${m.autor}`}>
               <small>
-                {AUTOR[m.autor] || nome.split(" ")[0]} · {rotuloDia(dataSP(m.criado_em))} {horaSP(m.criado_em)}
+                {m.autor === "bot" ? "IA Onda Jet" : m.autor === "equipe" ? "Equipe" : nome.split(" ")[0]} · {quando(m.criado_em)}
               </small>
               {m.texto}
             </div>
           )
         )}
       </div>
+      <RolarProFim alvo="msgs" qtd={lista.length} />
 
       <form action={responder} className="cin">
-        <input type="hidden" name="conversaId" value={c.id} />
-        <textarea name="texto" placeholder="Responder como equipe…" required />
+        <input type="hidden" name="conversaId" value={conv.id} />
+        <textarea name="texto" placeholder="Responder como equipe…" required rows={1} />
         <button className="btn">Enviar</button>
       </form>
-      <p className="note">
-        Quando você responde, o bot para nessa conversa. Clica em “Devolver pro bot” quando terminar. O WhatsApp só deixa responder em até 24h
-        depois da última mensagem do cliente.
+      <p className="note" style={{ padding: "0 12px 10px" }}>
+        Quando você responde, a IA para nessa conversa até você clicar em “Devolver pra IA”. O WhatsApp só deixa responder até 24h depois da
+        última mensagem do cliente.
       </p>
-    </main>
+    </>
   );
 }

@@ -80,7 +80,7 @@ export default async function Reserva({ params }: { params: Promise<{ id: string
 
   return (
     <main className="wrap">
-      <Link href={`/painel?dia=${dataSP(res.inicio)}`} className="btn g">‹ Agenda</Link>
+      <Link href={`/painel/agenda?dia=${dataSP(res.inicio)}`} className="btn g">‹ Agenda</Link>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "end", gap: 12, flexWrap: "wrap", marginTop: 14 }}>
         <div>
           <span className="mut">

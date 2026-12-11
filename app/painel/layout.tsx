@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { supabaseServer } from "@/lib/supabase/server";
 import AutoRefresh from "@/components/AutoRefresh";
+import Nav from "@/components/Nav";
 import { sair } from "./actions";
 
 export const dynamic = "force-dynamic";
@@ -17,16 +18,14 @@ export default async function PainelLayout({ children }: { children: React.React
     <>
       <header className="top">
         <Link href="/painel" className="logo">
-          {partes.join(" ")} {ultima && <span>{ultima}</span>}
+          <b>
+            {partes.join(" ")} {ultima && <span>{ultima}</span>}
+          </b>
+          <svg width="96" height="8" viewBox="0 0 96 8" aria-hidden="true">
+            <path d="M1 5c14-5 26 3 40 0s28-4 54-1" stroke="#17b3c8" strokeWidth="2.5" fill="none" strokeLinecap="round" />
+          </svg>
         </Link>
-        <nav className="nav">
-          <Link href="/painel">Hoje</Link>
-          <Link href="/painel/conversas">
-            WhatsApp {count ? <span className="dot">{count}</span> : null}
-          </Link>
-          <Link href="/painel/financeiro">Financeiro</Link>
-          <Link href="/painel/respostas">Respostas e preços</Link>
-        </nav>
+        <Nav alertas={count || 0} />
         <form action={sair}>
           <button className="btn g">Sair</button>
         </form>
