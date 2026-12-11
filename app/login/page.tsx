@@ -16,7 +16,13 @@ export default function Login() {
     setCarregando(true);
     const { error } = await supabaseBrowser().auth.signInWithPassword({ email, password: senha });
     setCarregando(false);
-    if (error) return setErro("E-mail ou senha errados.");
+    if (error) {
+      const msg = error.message || "";
+      if (/invalid login credentials/i.test(msg)) return setErro("E-mail ou senha errados.");
+      if (/email not confirmed/i.test(msg)) return setErro("Esse e-mail ainda não foi confirmado no Supabase.");
+      if (/invalid api key|no api key/i.test(msg)) return setErro("Chave do Supabase inválida (confira a ANON_KEY na Vercel).");
+      return setErro(`Não deu pra entrar: ${msg}`);
+    }
     router.replace("/painel");
     router.refresh();
   }
