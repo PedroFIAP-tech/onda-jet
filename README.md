@@ -25,6 +25,7 @@ supabase/schema.sql         banco completo + dados iniciais
 ### 1. Banco (Supabase)
 1. Crie o projeto em supabase.com (região São Paulo).
 2. SQL Editor > New query > cole `supabase/schema.sql` > Run.
+   Depois, numa query nova, cole `supabase/migrations/002_fotos.sql` > Run (pasta das fotos e assinaturas).
 3. Authentication > Users > Add user: crie seu e-mail e senha do painel.
 4. Project Settings > API: copie **Project URL**, **anon key** e **service_role key**.
 
@@ -58,4 +59,6 @@ Pra a Meta alcançar o seu computador use um túnel (ex.: `ngrok http 3000`) e c
 - O token temporário da Meta expira em ~24h. Pra deixar fixo: Business Settings > System users > gerar token permanente com `whatsapp_business_messaging`.
 - `SUPABASE_SERVICE_ROLE_KEY` nunca vai pro código nem pra print.
 - Vercel Hobby é pra uso não comercial: serve pro protótipo. Quando começar a operar de verdade, passe pro plano Pro.
-- Próximas etapas: termo com assinatura, checklist de saída/entrada com fotos, financeiro e recurso “casa”.
+- Fluxo no píer: reserva > Assinar termo (cliente assina com o dedo) > Checklist de saída (fotos, combustível, horímetro; o cronômetro começa) > Checklist de entrada (calcula tempo extra) > Finalizada.
+- Financeiro: faturamento, gastos, sua comissão (bruto ou líquido) e parte do dono por período.
+- Próxima etapa: recurso “casa”.

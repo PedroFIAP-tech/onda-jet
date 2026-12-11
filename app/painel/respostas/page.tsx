@@ -81,6 +81,25 @@ export default async function Respostas() {
             <label>Sua comissão (%)</label>
             <input name="pct_comissao" type="number" min="0" max="100" step="0.5" defaultValue={cfg?.pct_comissao} />
           </div>
+          <div>
+            <label>Calcular a comissão sobre</label>
+            <select name="base_comissao" defaultValue={cfg?.base_comissao || "bruto"}>
+              <option value="bruto">Faturamento bruto</option>
+              <option value="liquido">Líquido (tirando gastos)</option>
+            </select>
+          </div>
+          <div>
+            <label>Abre às</label>
+            <input name="abre" type="time" defaultValue={String(cfg?.abre || "09:00").slice(0, 5)} />
+          </div>
+          <div>
+            <label>Fecha às</label>
+            <input name="fecha" type="time" defaultValue={String(cfg?.fecha || "18:00").slice(0, 5)} />
+          </div>
+          <div>
+            <label>Tolerância antes de cobrar extra (min)</label>
+            <input name="tolerancia_min" type="number" min="0" defaultValue={cfg?.tolerancia_min ?? 5} />
+          </div>
         </div>
         <div className="linha">
           <button className="btn">Salvar</button>

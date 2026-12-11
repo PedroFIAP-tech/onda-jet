@@ -91,3 +91,26 @@ label { display: block; font-size: 14px; font-weight: 600; margin: 10px 0 4px; }
 .login { min-height: 100dvh; display: grid; place-items: center; padding: 16px; background: radial-gradient(circle at 70% 10%, #0b4a6e, var(--bg) 60%); }
 .login form { width: min(380px, 100%); background: var(--pn); border: 1px solid var(--line); border-radius: 20px; padding: 24px; }
 .err { color: var(--red); font-size: 14px; margin-top: 8px; }
+
+/* ---------- agenda, cronômetro, termo, checklists, tabelas ---------- */
+.hhead { display: flex; justify-content: space-between; align-items: end; gap: 12px; flex-wrap: wrap; }
+.chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+.chip { flex: none; display: inline-block; min-height: 44px; min-width: 64px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--bg); color: var(--ink); font-weight: 600; font-size: 14px; padding: 6px 10px; line-height: 1.25; text-align: center; text-decoration: none; }
+.chip[aria-current="true"] { background: var(--sun); color: #1d1400; border-color: var(--sun); }
+.live { background: linear-gradient(120deg, #0b4a6e, #063a5b); border-radius: 18px; padding: 18px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 16px; align-items: center; margin-bottom: 12px; }
+.live .btn { grid-column: 1 / -1; justify-self: start; }
+.clk { font: 800 italic clamp(44px, 9vw, 72px) var(--f-titulo), sans-serif; white-space: nowrap; font-variant-numeric: tabular-nums; line-height: 1; }
+.clk.over { color: var(--red); }
+@media (max-width: 520px) { .live { grid-template-columns: 1fr; } }
+.termo { background: var(--pn); border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; font-size: 14px; margin-top: 12px; }
+.termo ol { padding-left: 20px; margin: 6px 0 0; }
+.sig { width: 100%; height: 170px; background: #fff; border: 1.5px dashed #8aa; border-radius: 12px; touch-action: none; display: block; }
+.th { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+.th img { width: 76px; height: 76px; object-fit: cover; border-radius: 10px; display: block; }
+.scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 15px; margin-top: 8px; }
+th, td { text-align: left; padding: 9px 6px; border-bottom: 1px solid var(--line); }
+th { color: var(--mut); font-weight: 600; font-size: 13px; }
+td.n, th.n { text-align: right; white-space: nowrap; }
+td a { text-decoration: none; font-weight: 600; }
+@media (max-width: 600px) { table { font-size: 13px; } }

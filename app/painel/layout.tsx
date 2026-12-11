@@ -24,6 +24,7 @@ export default async function PainelLayout({ children }: { children: React.React
           <Link href="/painel/conversas">
             WhatsApp {count ? <span className="dot">{count}</span> : null}
           </Link>
+          <Link href="/painel/financeiro">Financeiro</Link>
           <Link href="/painel/respostas">Respostas e preços</Link>
         </nav>
         <form action={sair}>
