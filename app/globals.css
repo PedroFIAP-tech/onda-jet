@@ -136,3 +136,8 @@ th { color: var(--mut); font-weight: 600; font-size: 13px; }
 td.n, th.n { text-align: right; white-space: nowrap; }
 td a { text-decoration: none; font-weight: 600; }
 @media (max-width: 600px) { table { font-size: 13px; } }
+
+/* carregando */
+.esqueleto { background: linear-gradient(90deg, var(--pn) 0%, var(--pn2) 50%, var(--pn) 100%); background-size: 200% 100%; border-radius: 14px; animation: brilho 1.2s linear infinite; }
+@keyframes brilho { to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { .esqueleto { animation: none; } }

@@ -17,15 +17,16 @@ export default async function Agenda({ searchParams }: { searchParams: Promise<{
   if (!dias.includes(dia)) dias.push(dia);
   dias.sort();
 
-  const { data } = await sb
+  const [{ data }, { data: cfg }] = await Promise.all([
+    sb
     .from("reservas")
     .select("id, inicio, fim, valor, extra, status, pago, origem, planos(nome), clientes(nome, nome_perfil, telefone)")
     .gte("inicio", isoSP(dias[0], "00:00"))
     .lt("inicio", isoSP(addDias(dias[dias.length - 1], 1), "00:00"))
     .neq("status", "cancelada")
-    .order("inicio");
-
-  const { data: cfg } = await sb.from("config").select("nome_negocio, chave_pix").eq("id", 1).maybeSingle();
+    .order("inicio"),
+    sb.from("config").select("nome_negocio, chave_pix").eq("id", 1).maybeSingle(),
+  ]);
   const todas = (data || []) as any[];
   const doDia = todas.filter((r) => dataSP(r.inicio) === dia);
   const qtd = (d: string) => todas.filter((r) => dataSP(r.inicio) === d).length;

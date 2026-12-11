@@ -8,8 +8,10 @@ export const dynamic = "force-dynamic";
 
 export default async function PainelLayout({ children }: { children: React.ReactNode }) {
   const sb = await supabaseServer();
-  const { count } = await sb.from("conversas").select("id", { count: "exact", head: true }).eq("precisa_humano", true);
-  const { data: cfg } = await sb.from("config").select("nome_negocio").eq("id", 1).maybeSingle();
+  const [{ count }, { data: cfg }] = await Promise.all([
+    sb.from("conversas").select("id", { count: "exact", head: true }).eq("precisa_humano", true),
+    sb.from("config").select("nome_negocio").eq("id", 1).maybeSingle(),
+  ]);
 
   const partes = (cfg?.nome_negocio || "Onda Jet").toUpperCase().split(" ");
   const ultima = partes.length > 1 ? partes.pop() : "";

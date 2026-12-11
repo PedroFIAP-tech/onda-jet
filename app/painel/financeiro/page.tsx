@@ -25,14 +25,16 @@ export default async function Financeiro({ searchParams }: { searchParams: Promi
   const desde = inicioDoPeriodo(p);
   const sb = await supabaseServer();
 
-  const { data: cfg } = await sb.from("config").select("pct_comissao, base_comissao").eq("id", 1).maybeSingle();
-  const { data: fins } = await sb
-    .from("reservas")
-    .select("id, inicio, valor, extra, origem, planos(nome), clientes(nome, nome_perfil)")
-    .eq("status", "finalizada")
-    .gte("voltou_em", isoSP(desde, "00:00"))
-    .order("voltou_em", { ascending: false });
-  const { data: gastos } = await sb.from("gastos").select("*").gte("data", desde).order("data", { ascending: false });
+  const [{ data: cfg }, { data: fins }, { data: gastos }] = await Promise.all([
+    sb.from("config").select("pct_comissao, base_comissao").eq("id", 1).maybeSingle(),
+    sb
+      .from("reservas")
+      .select("id, inicio, valor, extra, origem, planos(nome), clientes(nome, nome_perfil)")
+      .eq("status", "finalizada")
+      .gte("voltou_em", isoSP(desde, "00:00"))
+      .order("voltou_em", { ascending: false }),
+    sb.from("gastos").select("*").gte("data", desde).order("data", { ascending: false }),
+  ]);
 
   const lista = (fins || []) as any[];
   const rec = lista.reduce((s, r) => s + Number(r.valor) + Number(r.extra), 0);
