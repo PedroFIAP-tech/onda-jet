@@ -4,6 +4,7 @@ import { addDias, brl, hojeSP, isoSP } from "@/lib/tempo";
 import Cena from "@/components/Cena";
 import Cronometro from "@/components/Cronometro";
 import ReservaLinha from "@/components/ReservaLinha";
+import { botLigado } from "@/lib/wa";
 
 export const dynamic = "force-dynamic";
 
@@ -31,7 +32,7 @@ export default async function Hoje() {
     .select("id, clientes(nome, nome_perfil, telefone)")
     .eq("precisa_humano", true)
     .order("ultima_msg_em", { ascending: false });
-  const { data: cfg } = await sb.from("config").select("pct_comissao, base_comissao").eq("id", 1).maybeSingle();
+  const { data: cfg } = await sb.from("config").select("pct_comissao, base_comissao, nome_negocio, chave_pix").eq("id", 1).maybeSingle();
   const { data: gastos } = await sb.from("gastos").select("valor").eq("data", hoje);
 
   // faturado hoje = locações que terminaram hoje
@@ -57,7 +58,11 @@ export default async function Hoje() {
             </span>
             <h1>Painel do dia</h1>
           </div>
-          <Link className="btn s" href="/painel/conversas">Abrir WhatsApp</Link>
+          {botLigado() ? (
+            <Link className="btn s" href="/painel/conversas">Abrir WhatsApp</Link>
+          ) : (
+            <Link className="btn s" href="/painel/reserva/nova">+ Reserva manual</Link>
+          )}
         </div>
 
         <div className="kpis">
@@ -83,7 +88,7 @@ export default async function Hoje() {
               <b>
                 {pendentes} reserva{pendentes > 1 ? "s" : ""} com Pix pendente
               </b>
-              <div className="mut">A IA já cobrou no WhatsApp</div>
+              <div className="mut">{botLigado() ? "A IA já cobrou no WhatsApp" : "Usa o botão Cobrar no WhatsApp da reserva"}</div>
             </div>
             <Link className="btn g" href="/painel/agenda">Ver na agenda</Link>
           </div>
@@ -102,7 +107,7 @@ export default async function Hoje() {
 
         <h2>Agenda de hoje</h2>
         {lista.length ? (
-          lista.map((r) => <ReservaLinha key={r.id} r={r} />)
+          lista.map((r) => <ReservaLinha key={r.id} r={r} cfg={cfg} />)
         ) : (
           <p className="mut">Nenhuma reserva hoje ainda. Quando a IA fechar uma no WhatsApp, ela aparece aqui.</p>
         )}

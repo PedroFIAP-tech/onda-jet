@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { brl, horaSP } from "@/lib/tempo";
+import { linkWhatsApp, mensagemReserva } from "@/lib/wa";
 import { mudarStatus } from "@/app/painel/actions";
 
 const ROTULO: Record<string, string> = {
@@ -22,10 +23,11 @@ function Acao({ id, status, texto, classe = "" }: { id: string; status: string; 
 }
 
 /** Uma linha da agenda: horário grande, cliente, status e o próximo passo. */
-export default function ReservaLinha({ r }: { r: any }) {
+export default function ReservaLinha({ r, cfg }: { r: any; cfg?: { nome_negocio?: string; chave_pix?: string } | null }) {
   const nome = r.clientes?.nome || r.clientes?.nome_perfil || "Cliente";
   const total = Number(r.valor) + Number(r.extra || 0);
   const podeCancelar = ["aguardando_pix", "confirmada", "termo_assinado"].includes(r.status);
+  const wa = r.status !== "na_agua" ? linkWhatsApp(r.clientes?.telefone, mensagemReserva(r, cfg || null)) : null;
 
   return (
     <div className="row">
@@ -59,6 +61,11 @@ export default function ReservaLinha({ r }: { r: any }) {
             {Number(r.extra) > 0 ? ` (inclui ${brl(r.extra)} de tempo extra)` : ""} ·{" "}
             <Link href={`/painel/reserva/${r.id}`}>ver termo e fotos</Link>
           </span>
+        )}
+        {wa && (
+          <a className="btn zap" href={wa} target="_blank" rel="noreferrer">
+            {r.status === "aguardando_pix" ? "Cobrar no WhatsApp" : r.status === "finalizada" ? "Agradecer no WhatsApp" : "Chamar no WhatsApp"}
+          </a>
         )}
         {podeCancelar && <Acao id={r.id} status="cancelada" texto="Cancelar" classe="g" />}
       </div>

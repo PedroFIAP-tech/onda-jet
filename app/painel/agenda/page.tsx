@@ -25,6 +25,7 @@ export default async function Agenda({ searchParams }: { searchParams: Promise<{
     .neq("status", "cancelada")
     .order("inicio");
 
+  const { data: cfg } = await sb.from("config").select("nome_negocio, chave_pix").eq("id", 1).maybeSingle();
   const todas = (data || []) as any[];
   const doDia = todas.filter((r) => dataSP(r.inicio) === dia);
   const qtd = (d: string) => todas.filter((r) => dataSP(r.inicio) === d).length;
@@ -49,7 +50,7 @@ export default async function Agenda({ searchParams }: { searchParams: Promise<{
         })}
       </div>
       <div style={{ marginTop: 8 }}>
-        {doDia.length ? doDia.map((r) => <ReservaLinha key={r.id} r={r} />) : <p className="mut">Nenhuma reserva nesse dia.</p>}
+        {doDia.length ? doDia.map((r) => <ReservaLinha key={r.id} r={r} cfg={cfg} />) : <p className="mut">Nenhuma reserva nesse dia.</p>}
       </div>
     </main>
   );
