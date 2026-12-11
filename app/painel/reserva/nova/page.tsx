@@ -33,6 +33,7 @@ export default async function NovaReserva({ searchParams }: { searchParams: Prom
           <div>
             <label htmlFor="telefone">WhatsApp (com DDD)</label>
             <input id="telefone" name="telefone" inputMode="tel" defaultValue={q.telefone || ""} placeholder="11 99999-9999" />
+            <p className="note" style={{ margin: "4px 0 0" }}>Com o número dá pra mandar a cobrança e a confirmação pelo WhatsApp com um toque.</p>
           </div>
           <div>
             <label htmlFor="planoId">Plano</label>

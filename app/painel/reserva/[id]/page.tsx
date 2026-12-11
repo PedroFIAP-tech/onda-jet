@@ -4,6 +4,7 @@ import { supabaseServer } from "@/lib/supabase/server";
 import { brl, dataSP, horaSP, rotuloDia } from "@/lib/tempo";
 import Cronometro from "@/components/Cronometro";
 import { mudarStatus } from "../../actions";
+import { linkWhatsApp, mensagemReserva } from "@/lib/wa";
 
 export const dynamic = "force-dynamic";
 
@@ -47,6 +48,8 @@ export default async function Reserva({ params }: { params: Promise<{ id: string
     for (const d of data || []) if (d.signedUrl && d.path) urls[d.path] = d.signedUrl;
   }
 
+  const { data: cfg } = await sb.from("config").select("nome_negocio, chave_pix").eq("id", 1).maybeSingle();
+  const wa = linkWhatsApp(res.clientes?.telefone, mensagemReserva(res, cfg));
   const cli = res.clientes || {};
   const nome = cli.nome || cli.nome_perfil || "Cliente";
   const usado = res.saiu_em && res.voltou_em ? Math.ceil((new Date(res.voltou_em).getTime() - new Date(res.saiu_em).getTime()) / 60000) : null;
@@ -123,6 +126,11 @@ export default async function Reserva({ params }: { params: Promise<{ id: string
         )}
         {res.status === "termo_assinado" && (
           <Link className="btn" href={`/painel/reserva/${res.id}/saida`}>Checklist de saída</Link>
+        )}
+        {wa && (
+          <a className="btn zap" href={wa} target="_blank" rel="noreferrer">
+            {res.status === "aguardando_pix" ? "Cobrar no WhatsApp" : res.status === "finalizada" ? "Agradecer no WhatsApp" : "Chamar no WhatsApp"}
+          </a>
         )}
         {["aguardando_pix", "confirmada", "termo_assinado"].includes(res.status) && (
           <form action={mudarStatus}>

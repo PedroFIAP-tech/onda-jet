@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { botLigado } from "@/lib/wa";
 
 const ABAS: [string, string][] = [
   ["/painel", "Hoje"],
@@ -17,7 +18,7 @@ export default function Nav({ alertas }: { alertas: number }) {
 
   return (
     <nav className="nav">
-      {ABAS.map(([href, nome]) => (
+      {ABAS.filter(([href]) => botLigado() || href !== "/painel/conversas").map(([href, nome]) => (
         <Link key={href} href={href} aria-current={atual(href) ? "page" : undefined}>
           {nome}
           {href === "/painel/conversas" && alertas > 0 && <span className="dot" aria-label={`${alertas} precisando de atendimento`} />}
