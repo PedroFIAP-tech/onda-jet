@@ -14,33 +14,30 @@ export default async function Hoje() {
   const sb = await supabaseServer();
   const hoje = hojeSP();
 
-  const { data: deHoje } = await sb
-    .from("reservas")
-    .select(SELECT)
-    .gte("inicio", isoSP(hoje, "00:00"))
-    .lt("inicio", isoSP(addDias(hoje, 1), "00:00"))
-    .neq("status", "cancelada")
-    .order("inicio");
-  const { data: naAgua } = await sb.from("reservas").select(SELECT).eq("status", "na_agua");
-  const { count: pendentes } = await sb
-    .from("reservas")
-    .select("id", { count: "exact", head: true })
-    .eq("status", "aguardando_pix")
-    .gte("inicio", isoSP(hoje, "00:00"));
-  const { data: alertas } = await sb
-    .from("conversas")
-    .select("id, clientes(nome, nome_perfil, telefone)")
-    .eq("precisa_humano", true)
-    .order("ultima_msg_em", { ascending: false });
-  const { data: cfg } = await sb.from("config").select("pct_comissao, base_comissao, nome_negocio, chave_pix").eq("id", 1).maybeSingle();
-  const { data: gastos } = await sb.from("gastos").select("valor").eq("data", hoje);
-
-  // faturado hoje = locações que terminaram hoje
-  const { data: fins } = await sb
-    .from("reservas")
-    .select("valor, extra")
-    .eq("status", "finalizada")
-    .gte("voltou_em", isoSP(hoje, "00:00"));
+  // todas as consultas saem juntas (em vez de uma esperando a outra)
+  const [
+    { data: deHoje },
+    { data: naAgua },
+    { count: pendentes },
+    { data: alertas },
+    { data: cfg },
+    { data: gastos },
+    { data: fins }, // faturado hoje = locações que terminaram hoje
+  ] = await Promise.all([
+    sb
+      .from("reservas")
+      .select(SELECT)
+      .gte("inicio", isoSP(hoje, "00:00"))
+      .lt("inicio", isoSP(addDias(hoje, 1), "00:00"))
+      .neq("status", "cancelada")
+      .order("inicio"),
+    sb.from("reservas").select(SELECT).eq("status", "na_agua"),
+    sb.from("reservas").select("id", { count: "exact", head: true }).eq("status", "aguardando_pix").gte("inicio", isoSP(hoje, "00:00")),
+    sb.from("conversas").select("id, clientes(nome, nome_perfil, telefone)").eq("precisa_humano", true).order("ultima_msg_em", { ascending: false }),
+    sb.from("config").select("pct_comissao, base_comissao, nome_negocio, chave_pix").eq("id", 1).maybeSingle(),
+    sb.from("gastos").select("valor").eq("data", hoje),
+    sb.from("reservas").select("valor, extra").eq("status", "finalizada").gte("voltou_em", isoSP(hoje, "00:00")),
+  ]);
   const rec = (fins || []).reduce((s: number, r: any) => s + Number(r.valor) + Number(r.extra), 0);
   const gas = (gastos || []).reduce((s: number, g: any) => s + Number(g.valor), 0);
   const pct = Number(cfg?.pct_comissao || 0);

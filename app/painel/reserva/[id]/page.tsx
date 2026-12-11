@@ -27,11 +27,14 @@ const ITENS: Record<string, string> = {
 export default async function Reserva({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const sb = await supabaseServer();
-  const { data: r } = await sb
-    .from("reservas")
-    .select("*, planos(nome, minutos), clientes(nome, nome_perfil, telefone, cpf), termos(*), checklists(*)")
-    .eq("id", id)
-    .maybeSingle();
+  const [{ data: r }, { data: cfg }] = await Promise.all([
+    sb
+      .from("reservas")
+      .select("*, planos(nome, minutos), clientes(nome, nome_perfil, telefone, cpf), termos(*), checklists(*)")
+      .eq("id", id)
+      .maybeSingle(),
+    sb.from("config").select("nome_negocio, chave_pix").eq("id", 1).maybeSingle(),
+  ]);
   if (!r) notFound();
 
   const res: any = r;
@@ -48,7 +51,6 @@ export default async function Reserva({ params }: { params: Promise<{ id: string
     for (const d of data || []) if (d.signedUrl && d.path) urls[d.path] = d.signedUrl;
   }
 
-  const { data: cfg } = await sb.from("config").select("nome_negocio, chave_pix").eq("id", 1).maybeSingle();
   const wa = linkWhatsApp(res.clientes?.telefone, mensagemReserva(res, cfg));
   const cli = res.clientes || {};
   const nome = cli.nome || cli.nome_perfil || "Cliente";
