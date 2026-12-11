@@ -9,7 +9,7 @@ import { rotuloDia, brl } from "./tempo";
 import { responderDuvida } from "./ia";
 
 type Passo = "menu" | "plano" | "dia" | "hora" | "nome" | "confirmar" | "pix" | "duvida";
-type Estado = { passo?: Passo; planoId?: string; data?: string; hora?: string; reservaId?: string };
+type Estado = { passo?: Passo; planoId?: string; data?: string; hora?: string; reservaId?: string; opcoes?: string[] };
 
 export type Entrada = {
   telefone: string;
@@ -41,11 +41,14 @@ async function texto(ctx: Ctx, t: string) {
   await enviarTexto(ctx.telefone, t);
   await registrar(ctx.conversaId, "bot", t);
 }
+// As opções ficam guardadas na conversa: no modo sem botões (Evolution), o cliente responde "1", "2"...
 async function botoes(ctx: Ctx, t: string, b: Botao[]) {
+  ctx.estado.opcoes = b.map((x) => x.id);
   await enviarBotoes(ctx.telefone, t, b);
   await registrar(ctx.conversaId, "bot", `${t}\n${b.map((x) => `[${x.titulo}]`).join(" ")}`);
 }
 async function lista(ctx: Ctx, t: string, rotulo: string, linhas: Linha[], secao: string) {
+  ctx.estado.opcoes = linhas.slice(0, 10).map((x) => x.id);
   await enviarLista(ctx.telefone, t, rotulo, linhas, secao);
   await registrar(ctx.conversaId, "bot", `${t}\n${linhas.map((l) => `• ${l.titulo}`).join("\n")}`);
 }
@@ -98,9 +101,15 @@ export async function processarMensagem(e: Entrada) {
 }
 
 async function rotear(ctx: Ctx, e: Entrada) {
-  const id = e.idResposta || "";
   const t = norm(e.texto);
   const est = ctx.estado;
+
+  // cliente respondeu com o número de uma opção ("1", "2"...) -> vira o toque no botão
+  let id = e.idResposta || "";
+  const num = e.texto.trim().match(/^\*?(\d{1,2})\*?[.)]?$/);
+  if (!id && num && est.opcoes?.length && est.passo !== "nome") {
+    id = est.opcoes[Number(num[1]) - 1] || "";
+  }
 
   // ----- toques em botões e listas -----
   if (id === "menu:reservar") return escolherPlano(ctx);
@@ -280,9 +289,9 @@ async function duvidaLivre(ctx: Ctx, pergunta: string) {
   });
   const emFluxo = EM_FLUXO.includes(ctx.estado.passo as Passo);
 
-  if (resp && emFluxo) return texto(ctx, `${resp}\n\nPra continuar a reserva, é só escolher na lista que te mandei.`);
+  if (resp && emFluxo) return texto(ctx, `${resp}\n\nPra continuar a reserva, é só escolher uma das opções que te mandei.`);
   if (resp) return botoes(ctx, resp, MENU);
-  if (emFluxo) return texto(ctx, 'Pra eu não errar, escolhe pela lista que te mandei. Se quiser recomeçar, manda "menu".');
+  if (emFluxo) return texto(ctx, 'Pra eu não errar, escolhe uma das opções que te mandei (pode mandar só o número). Se quiser recomeçar, manda "menu".');
   return chamarEquipe(ctx, `Pergunta fora da base: "${pergunta}"`);
 }
 

@@ -11,7 +11,9 @@ Stack: Next.js (App Router) · Supabase (Postgres + login) · WhatsApp Cloud API
 ## Estrutura
 
 ```
-app/api/whatsapp/route.ts   webhook que recebe as mensagens da Meta
+app/api/whatsapp/route.ts   webhook da API oficial (Meta)
+app/api/evolution/route.ts  webhook do modo QR Code (Evolution API)
+evolution/                  docker-compose do servidor QR Code + passo a passo
 lib/bot.ts                  fluxo do bot (menu, reserva, dúvidas, chamar equipe)
 lib/agenda.ts               horários livres e criação da reserva
 lib/whatsapp.ts             envio de texto, botões e listas
@@ -34,7 +36,12 @@ supabase/schema.sql         banco completo + dados iniciais
 2. Em Environment Variables, cadastre tudo do `.env.example` (os valores do WhatsApp você pega no passo 3; dá pra voltar e editar depois).
 3. Deploy. Anote a URL (ex.: `https://onda-jet.vercel.app`).
 
-### 3. WhatsApp (Meta)
+### 3. WhatsApp
+
+**Sem conta na Meta?** Use o modo QR Code (Evolution API): passo a passo em [`evolution/LEIA-ME.md`](evolution/LEIA-ME.md).
+O bot é o mesmo; os botões viram menu numerado.
+
+**API oficial (Meta):**
 1. developers.facebook.com > Create App > tipo Business > adicione **WhatsApp**.
 2. WhatsApp > API Setup: copie o **Phone number ID** e o **token temporário** pra Vercel (`WA_PHONE_NUMBER_ID`, `WA_TOKEN`).
 3. Ainda em API Setup, adicione seu número (e o do sócio) como destinatário de teste.
